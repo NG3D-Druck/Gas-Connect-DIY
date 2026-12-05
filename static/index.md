@@ -155,15 +155,23 @@ It is the same version the web installer uses.
 ## Flash with ESP-Flasher (graphical tool)
 
 [ESP-Flasher](https://github.com/Jason2866/ESP_Flasher/releases) runs on Windows, macOS and Linux without
-installing Python.
+installing Python. Its window title is "Tasmota-Esp-Flasher".
+
+> **Note:** ESP-Flasher erases the whole flash before writing. Wi-Fi, settings and the meter reading are gone
+> afterwards. If you reflash a device that is already in use, write down the meter reading first and enter it again in
+> Home Assistant under *Set meter reading*. Or use esptool (below), which keeps everything.
 
 1. Download ESP-Flasher for your system and unpack it.
 2. Start the device in flash mode: hold **BOOT**, plug in the USB-C cable, release **BOOT**.
-3. Start ESP-Flasher, select the serial port and the downloaded `gas-connect-diy-esp32c3.factory.bin`,
-   then click **Flash ESP**. Wait until the log shows that flashing is done.
-4. Unplug the USB-C cable and plug it back in without pressing **BOOT**.
-5. Set up Wi-Fi via the hotspot `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) or via Bluetooth with the
-   Home Assistant app, then continue with step 5 of the installation above.
+3. Start ESP-Flasher, select the serial port (Linux `/dev/ttyACM0`, Windows `COM…`), choose the downloaded
+   `gas-connect-diy-esp32c3.factory.bin` with **Browse** and click **Flash ESP**. It is done when the log shows
+   "Done! Flashing is complete!". The ESP then restarts by itself.
+4. After the restart the port may have a different name (for example `/dev/ttyACM1` instead of `/dev/ttyACM0`).
+   Select the port again and click **Connect**.
+5. Set up Wi-Fi right in the flasher: click **Improv WiFi**, choose your network, enter the password and click
+   **Provision**. The device shows up there as `gas-connect-diy-xxxxxx`. You can also set up Wi-Fi via the hotspot
+   `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) or via Bluetooth with the Home Assistant app. Then continue with
+   step 5 of the installation above.
 
 ## Flash with esptool (command line)
 
@@ -188,8 +196,8 @@ installing Python.
 `sha256sum gas-connect-diy-esp32c3.factory.bin` (Linux/macOS) must show the value from the checksum file.
 
 **Updates** don't need a download: Home Assistant shows new firmware under *Settings → Updates* and installs it
-over Wi-Fi. Reinstalling the factory image over USB at 0x0 keeps Wi-Fi, settings and the meter reading; only erasing
-the device (e.g. `esptool erase-flash`) deletes them. If Home Assistant asks for a key afterwards, remove the device
+over Wi-Fi. Reinstalling the factory image with esptool `write-flash` at 0x0 keeps Wi-Fi, settings and the meter reading;
+ESP-Flasher and erasing the device (e.g. `esptool erase-flash`) delete them. If Home Assistant asks for a key afterwards, remove the device
 and add it again.
 
 </div>
@@ -208,15 +216,23 @@ Firmware zum Herunterladen. Es ist dieselbe Version, die der Web-Installer aufsp
 ## Mit ESP-Flasher flashen (mit Oberfläche)
 
 [ESP-Flasher](https://github.com/Jason2866/ESP_Flasher/releases) läuft unter Windows, macOS und Linux, ohne dass
-du Python installieren musst.
+du Python installieren musst. Im Fenstertitel heißt er „Tasmota-Esp-Flasher“.
+
+> **Achtung:** ESP-Flasher löscht vor dem Flashen den ganzen Speicher. WLAN, Einstellungen und Zählerstand sind
+> danach weg. Spielst du die Firmware auf ein Gerät, das schon läuft: Zählerstand vorher notieren und danach in Home
+> Assistant unter *Set meter reading* wieder eintragen. Oder nimm esptool (unten), das behält alles.
 
 1. ESP-Flasher für dein System herunterladen und entpacken.
 2. Gerät im Flash-Modus starten: **BOOT** gedrückt halten, USB-C-Kabel einstecken, **BOOT** loslassen.
-3. ESP-Flasher starten, den seriellen Port und die heruntergeladene `gas-connect-diy-esp32c3.factory.bin`
-   auswählen und auf **Flash ESP** klicken. Warten, bis das Protokoll meldet, dass das Flashen fertig ist.
-4. USB-C-Kabel abziehen und ohne **BOOT** wieder einstecken.
-5. WLAN über den Hotspot `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) oder per Bluetooth mit der
-   Home-Assistant-App einrichten, dann weiter mit Schritt 5 der Installation oben.
+3. ESP-Flasher starten, den seriellen Port auswählen (Linux `/dev/ttyACM0`, Windows `COM…`), mit **Browse** die
+   heruntergeladene `gas-connect-diy-esp32c3.factory.bin` wählen und auf **Flash ESP** klicken. Fertig ist es, wenn das
+   Protokoll „Done! Flashing is complete!“ meldet. Der ESP startet danach von selbst neu.
+4. Nach dem Neustart kann der Port einen anderen Namen haben (zum Beispiel `/dev/ttyACM1` statt `/dev/ttyACM0`). Den
+   Port neu auswählen und auf **Connect** klicken.
+5. WLAN direkt im Flasher einrichten: auf **Improv WiFi** klicken, dein Netzwerk wählen, Passwort eingeben und auf
+   **Provision** klicken. Das Gerät erscheint dort als `gas-connect-diy-xxxxxx`. Alternativ geht das WLAN auch über den
+   Hotspot `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) oder per Bluetooth mit der Home-Assistant-App. Dann weiter
+   mit Schritt 5 der Installation oben.
 
 ## Mit esptool flashen (Kommandozeile)
 
@@ -241,8 +257,8 @@ mit `pip install esptool` oder die Version ohne Python von den
 `sha256sum gas-connect-diy-esp32c3.factory.bin` (Linux/macOS) muss den Wert aus der Prüfsummen-Datei zeigen.
 
 **Für Updates** brauchst du keinen Download: Home Assistant zeigt neue Firmware unter *Einstellungen → Updates*
-an und installiert sie per WLAN. Ein erneutes Aufspielen per USB an 0x0 behält WLAN, Einstellungen und Zählerstand;
-nur Löschen des Geräts (z. B. `esptool erase-flash`) entfernt sie. Fragt Home Assistant danach nach einem Schlüssel,
+an und installiert sie per WLAN. Ein erneutes Aufspielen mit esptool `write-flash` an 0x0 behält WLAN, Einstellungen und Zählerstand;
+ESP-Flasher und das Löschen des Geräts (z. B. `esptool erase-flash`) entfernen sie. Fragt Home Assistant danach nach einem Schlüssel,
 das Gerät entfernen und neu hinzufügen.
 
 </div>
