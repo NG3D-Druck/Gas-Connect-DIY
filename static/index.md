@@ -300,6 +300,13 @@ to `gas-connect-diy-mqtt-xxxxxx/text/web_page_password/command` and `PRESS` to
 
 **Updates:** the web page of the device shows new firmware under **Firmware** with an install button.
 
+**Without any smart home system:** leave **MQTT broker** empty. The device still counts and shows everything on its
+web page: meter reading, current flow and the consumption of today, yesterday, this month and this year. The meter
+reading survives power cuts. There are no history charts and no costs in euros (that needs a system that stores the
+values, e.g. Home Assistant). The day and month values need the time from the internet. Set a **Web page password**
+anyway, otherwise anyone in your network can open the page, and set **LED mode** to **Off** if the yellow blinking
+bothers you.
+
 </div>
 
 <div data-lang="de" markdown="1">
@@ -342,6 +349,13 @@ nur ändern. Passwort vergessen? Das Gerät ab- und wieder anstecken und innerha
 **LED:** blau blinkend = kein WLAN, gelb blinkend = keine Verbindung zum MQTT-Broker.
 
 **Updates:** Die Webseite des Geräts zeigt neue Firmware unter **Firmware** mit einem Button zum Installieren an.
+
+**Ganz ohne Smart-Home-System:** **MQTT broker** einfach leer lassen. Das Gerät zählt trotzdem und zeigt alles auf
+seiner Webseite: Zählerstand, aktuellen Durchfluss und den Verbrauch von heute, gestern, diesem Monat und diesem Jahr.
+Der Zählerstand übersteht Stromausfälle. Verlaufskurven und Kosten in Euro gibt es so nicht (dafür braucht es ein
+System, das die Werte speichert, z. B. Home Assistant). Für Tages- und Monatswerte braucht das Gerät die Uhrzeit aus
+dem Internet. Setz trotzdem ein **Web page password**, sonst kann jeder im Heimnetz die Seite öffnen, und stell
+**LED mode** auf **Off**, wenn dich das gelbe Blinken stört.
 
 </div>
 

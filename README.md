@@ -93,6 +93,9 @@ meldet sich per MQTT-Discovery (Präfix `homeassistant`), die Topics beginnen mi
 Firmware per WLAN (ESPHome-OTA, Port 3232) nimmt das Gerät nur mit dem Webseiten-Passwort an. Gelb blinkt die LED hier, solange keine Verbindung zum Broker besteht. Die Uhrzeit kommt per SNTP, die Zeitzone ist
 `Europe/Berlin`.
 
+Ohne Broker (Feld leer) läuft das Gerät eigenständig: Es zählt weiter und zeigt Zählerstand, Durchfluss und die
+Statistik (heute, gestern, Monat, Jahr) auf seiner Webseite, ohne Verlauf und ohne Kosten.
+
 ### Dateien
 
 - `gas-connect.yaml` - die Konfiguration, die man bei der Übernahme im ESPHome Device Builder erhält
@@ -189,6 +192,9 @@ back in. The MQTT topics keep the default name, also with a host name of your ow
 itself via MQTT discovery (prefix `homeassistant`), its topics start with `gas-connect-diy-mqtt-xxxxxx/`. Firmware over Wi-Fi
 (ESPHome OTA, port 3232) is only accepted with the web page password. Here the LED
 blinks yellow while there is no connection to the broker. The time comes from SNTP, the timezone is `Europe/Berlin`.
+
+Without a broker (field left empty) the device runs on its own: it keeps counting and shows the meter reading, flow and
+statistics (today, yesterday, month, year) on its web page, without history and without costs.
 
 ### Files
 
