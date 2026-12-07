@@ -29,6 +29,17 @@ which fits e.g. Elster/Honeywell BK-G2.5–G25. Solder the reed contact to GPIO4
 
 Website: [NG3D-Druck.de](https://ng3d-druck.de)
 
+# Which version do I need?
+
+| You use … | Install | You see the values … |
+|---|---|---|
+| **Home Assistant** | **Install** (directly below) | in Home Assistant, with history and costs, also in the Home Assistant app |
+| **openHAB, ioBroker, Node-RED, FHEM** or another system with an MQTT broker | **Install MQTT version** ([further down](#mqtt-version-without-home-assistant)) | in your system |
+| **no smart home system**, just your phone or PC | **Install MQTT version** ([further down](#mqtt-version-without-home-assistant)), leave **MQTT broker** empty | on the web page of the device in your browser (phone or PC, in your home network) |
+
+The computer is only needed once to install the firmware. Home Assistant does not run on it but on a device of its
+own that is always on (e.g. Home Assistant Green, Raspberry Pi, NAS).
+
 # Installation
 
 You can use the button below to install the pre-built firmware directly to your device via USB from the browser.
@@ -68,6 +79,17 @@ Gas Connect DIY ist ein Bausatz für einen Impulssensor für Gaszähler mit Reed
 passend z. B. für Elster/Honeywell BK-G2,5–G25. Den Reedkontakt an GPIO4 und GND anlöten, dann die Firmware unten installieren.
 
 Webseite: [NG3D-Druck.de](https://ng3d-druck.de)
+
+# Welche Version brauche ich?
+
+| Du nutzt … | Installieren | Die Werte siehst du … |
+|---|---|---|
+| **Home Assistant** | **Installieren** (direkt hier unten) | in Home Assistant, mit Verlauf und Kosten, auch in der Home-Assistant-App |
+| **openHAB, ioBroker, Node-RED, FHEM** oder ein anderes System mit MQTT-Broker | **MQTT-Version installieren** ([weiter unten](#mqtt-version-ohne-home-assistant)) | in deinem System |
+| **kein Smart-Home-System**, nur Handy oder PC | **MQTT-Version installieren** ([weiter unten](#mqtt-version-ohne-home-assistant)), **MQTT broker** leer lassen | auf der Webseite des Geräts im Browser (Handy oder PC, im Heimnetz) |
+
+Den Computer brauchst du nur einmal zum Aufspielen der Firmware. Home Assistant läuft nicht darauf, sondern auf einem
+eigenen Gerät, das immer an ist (z. B. Home Assistant Green, Raspberry Pi, NAS).
 
 # Installation
 
