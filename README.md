@@ -18,6 +18,7 @@ Den Reedkontakt an GPIO4 und GND des ESP32-C3-Zero anlöten, die Polung ist egal
 
 Jede Umdrehung der letzten Rollenziffer erzeugt einen Impuls. Wie viel Gas das ist, steht auf dem Typenschild des Zählers
 (bei den meisten Gaszählern 0,01 m³) und wird über **Pulse volume** eingestellt.
+Beim Zähler Pipersberg/Actaris G4 RF1 zählt die eingekreiste Zahl auf dem Typenschild: 1 = 0,01 m³, 2 = 0,1 m³.
 
 ### Entitäten
 
@@ -118,6 +119,7 @@ Solder the reed contact to GPIO4 and GND of the ESP32-C3-Zero, the polarity does
 
 Each revolution of the last drum digit creates one pulse. How much gas that is is printed on the meter
 (0.01 m³ for most gas meters) and is set via **Pulse volume**.
+On the Pipersberg/Actaris G4 RF1 meter, the circled number on the type plate counts: 1 = 0.01 m³, 2 = 0.1 m³.
 
 ### Entities
 

@@ -19,8 +19,8 @@ title: Gas Connect DIY – Kurzanleitung / Quick guide
   <button type="button" data-set-lang="en">EN</button>
 </div>
 
-<p data-lang="en"><a href="./">← Back to the web installer</a> · Jump to: <a href="#ha">Home Assistant version</a> · <a href="#mqtt">MQTT version</a></p>
-<p data-lang="de"><a href="./">← Zurück zum Web-Installer</a> · Springe zu: <a href="#ha">Home-Assistant-Version</a> · <a href="#mqtt">MQTT-Version</a></p>
+<p data-lang="en"><a href="./">← Back to the web installer</a> · Jump to: <a href="#ha">Home Assistant version</a> · <a href="#mqtt">MQTT version</a> · <a href="#rf1">G4 RF1 meter</a></p>
+<p data-lang="de"><a href="./">← Zurück zum Web-Installer</a> · Springe zu: <a href="#ha">Home-Assistant-Version</a> · <a href="#mqtt">MQTT-Version</a> · <a href="#rf1">Zähler G4 RF1</a></p>
 
 <div data-lang="en" markdown="1">
 
@@ -60,7 +60,7 @@ den Notdienst deines Gasversorgers anrufen.
 | 1. Install | Web installer: **Install** |
 | 2. Wi-Fi | **Install** again → **Configure Wi-Fi**, or Bluetooth with the Home Assistant app, or hotspot `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) |
 | 3. Add | *Settings → Devices & services* → discovered device → **Add**. No key needed. |
-| 4. Set up | **Pulse volume** as on the type plate (mostly 0.01 m³, BK-G10 to G25 often 0.1 m³), then **Set meter reading** |
+| 4. Set up | **Pulse volume** as on the type plate (mostly 0.01 m³, BK-G10 to G25 often 0.1 m³, [G4 RF1: see below](#rf1)), then **Set meter reading** |
 | 5. Energy | *Settings → Dashboards → Energy → Gas consumption* → add **Gas meter reading** |
 
 - **15 minutes:** Wi-Fi setup is only open for 15 minutes after plugging in. After that, unplug briefly and plug back in.
@@ -78,7 +78,7 @@ den Notdienst deines Gasversorgers anrufen.
 | 1. Installieren | Web-Installer: **Installieren** |
 | 2. WLAN | erneut **Installieren** → **Configure Wi-Fi**, oder per Bluetooth mit der Home-Assistant-App, oder Hotspot `gas-connect-diy-xxxxxx` (`http://192.168.4.1`) |
 | 3. Hinzufügen | *Einstellungen → Geräte & Dienste* → entdecktes Gerät → **Hinzufügen**. Kein Schlüssel nötig. |
-| 4. Einstellen | **Pulse volume** laut Typenschild (meist 0,01 m³, BK-G10 bis G25 oft 0,1 m³), dann **Set meter reading** |
+| 4. Einstellen | **Pulse volume** laut Typenschild (meist 0,01 m³, BK-G10 bis G25 oft 0,1 m³, [G4 RF1: siehe unten](#rf1)), dann **Set meter reading** |
 | 5. Energie | *Einstellungen → Dashboards → Energie → Gasverbrauch* → **Gas meter reading** hinzufügen |
 
 - **15 Minuten:** Die WLAN-Einrichtung ist nur 15 Minuten nach dem Einstecken offen. Danach kurz ab- und wieder anstecken.
@@ -101,7 +101,7 @@ den Notdienst deines Gasversorgers anrufen.
 | 3. Web page | open `http://gas-connect-diy-mqtt-xxxxxx.local` or the IP address from your router |
 | 4. Setup | enter **MQTT broker**, **MQTT port**, **MQTT username**, **MQTT password** and a **Web page password** → **Save and restart** |
 | 5. Check | **MQTT status** shows *Connected* |
-| 6. Meter | **Pulse volume** as on the type plate, then **Set meter reading** |
+| 6. Meter | **Pulse volume** as on the type plate ([G4 RF1: see below](#rf1)), then **Set meter reading** |
 | 7. Add | openHAB: MQTT binding + broker Thing, the device appears in the inbox. Others: subscribe to `gas-connect-diy-mqtt-xxxxxx/#` |
 
 **The Setup section can only be changed within 15 minutes after plugging in.** **Save and restart** keeps it open until
@@ -147,7 +147,7 @@ accepted with this password.
 | 3. Webseite | `http://gas-connect-diy-mqtt-xxxxxx.local` oder die IP-Adresse aus dem Router öffnen |
 | 4. Setup | **MQTT broker**, **MQTT port**, **MQTT username**, **MQTT password** und ein **Web page password** eintragen → **Save and restart** |
 | 5. Prüfen | **MQTT status** zeigt *Connected* |
-| 6. Zähler | **Pulse volume** laut Typenschild, dann **Set meter reading** |
+| 6. Zähler | **Pulse volume** laut Typenschild ([G4 RF1: siehe unten](#rf1)), dann **Set meter reading** |
 | 7. Einbinden | openHAB: MQTT-Binding + Broker-Thing, das Gerät erscheint im Eingang. Andere: `gas-connect-diy-mqtt-xxxxxx/#` abonnieren |
 
 **Der Bereich Setup lässt sich nur 15 Minuten nach dem Einstecken ändern.** **Save and restart** lässt ihn bis dahin
@@ -182,6 +182,50 @@ Firmware per WLAN (Port 3232) nimmt das Gerät nur mit diesem Passwort an.
 
 </div>
 
+<span id="rf1"></span>
+
+<div data-lang="en" markdown="1">
+
+## Kit for G4 RF1 meters: set the pulse volume
+
+On the Pipersberg/Actaris G4 RF1 meter, a **1** or a **2** is circled on the type plate. It tells you how much gas one
+pulse stands for:
+
+| Circled number | **Pulse volume** | One pulse every |
+| --- | --- | --- |
+| **1** | **0.01 m³** (default) | 10 litres |
+| **2** | **0.1 m³** | 100 litres |
+
+- **Where to set it:** in Home Assistant on the device page, in the MQTT version on the web page of the device.
+  Then enter your meter reading under **Set meter reading**.
+- **Don't move the reed contact:** in the housing it covers both positions.
+- **Check:** use some gas, e.g. hot water, and compare the reading with the meter. With a circled 2 it can take a while
+  until the first pulse arrives.
+- **Not suitable:** meters of the "c" series (e.g. "G4 RF1 c"). They have no magnet in the counter.
+
+</div>
+
+<div data-lang="de" markdown="1">
+
+## Bausatz für Zähler G4 RF1: Impulswert einstellen
+
+Beim Zähler Pipersberg/Actaris G4 RF1 ist auf dem Typenschild eine **1** oder eine **2** eingekreist. Danach richtet
+sich, wie viel Gas ein Impuls bedeutet:
+
+| Eingekreiste Zahl | **Pulse volume** | Ein Impuls alle |
+| --- | --- | --- |
+| **1** | **0,01 m³** (Standard) | 10 Liter |
+| **2** | **0,1 m³** | 100 Liter |
+
+- **Wo einstellen:** in Home Assistant auf der Seite des Geräts, in der MQTT-Version auf der Webseite des Geräts.
+  Danach bei **Set meter reading** den Zählerstand eintragen.
+- **Reedkontakt nicht verschieben:** Im Gehäuse deckt er beide Positionen ab.
+- **Prüfen:** etwas Gas verbrauchen, z. B. mit Warmwasser, und den Stand mit dem Zähler vergleichen. Bei einer
+  eingekreisten 2 kann es etwas dauern, bis der erste Impuls kommt.
+- **Nicht geeignet:** Zähler der Baureihe „c“ (z. B. „G4 RF1 c“). Sie haben keinen Magneten im Zählwerk.
+
+</div>
+
 <div data-lang="en" markdown="1">
 
 ## Common to both
@@ -190,7 +234,7 @@ Firmware per WLAN (Port 3232) nimmt das Gerät nur mit diesem Passwort an.
 | --- | --- |
 | No port shown when installing | different USB-C cable (many only charge), plug in with **BOOT** held |
 | A pulse is counted twice | raise **Debounce time**, e.g. to 200 ms |
-| Consumption off by a factor of 10 | set **Pulse volume** as on the type plate |
+| Consumption off by a factor of 10 | set **Pulse volume** as on the type plate ([G4 RF1](#rf1)) |
 | No green flash on consumption | align the sensor below the last drum, check **LED mode** |
 
 Full manual and source code: [github.com/NG3D-Druck/Gas-Connect-DIY](https://github.com/NG3D-Druck/Gas-Connect-DIY) ·
@@ -206,7 +250,7 @@ Questions: info@ng3d.de · [NG3D-Druck.de](https://ng3d-druck.de)
 | --- | --- |
 | Beim Installieren kein Port zu sehen | anderes USB-C-Kabel (viele können nur laden), mit gehaltener **BOOT**-Taste einstecken |
 | Ein Impuls wird doppelt gezählt | **Debounce time** erhöhen, z. B. auf 200 ms |
-| Verbrauch um Faktor 10 falsch | **Pulse volume** laut Typenschild einstellen |
+| Verbrauch um Faktor 10 falsch | **Pulse volume** laut Typenschild einstellen ([G4 RF1](#rf1)) |
 | Kein grünes Blitzen bei Verbrauch | Sensor unter der letzten Zählrolle ausrichten, **LED mode** prüfen |
 
 Ausführliche Infos und Quellcode: [github.com/NG3D-Druck/Gas-Connect-DIY](https://github.com/NG3D-Druck/Gas-Connect-DIY) ·
