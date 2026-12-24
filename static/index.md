@@ -25,7 +25,7 @@
 # About
 
 Gas Connect DIY is a kit for a pulse sensor for gas meters with a reed contact and a Waveshare ESP32-C3-Zero,
-which fits e.g. Elster/Honeywell BK-G2.5–G25. Solder the reed contact to GPIO4 and GND, then install the firmware below.
+which fits e.g. Elster/Honeywell BK-G2.5–G25. With its own housing it is also available for Pipersberg/Actaris G4 RF1. Solder the reed contact to GPIO4 and GND, then install the firmware below.
 
 Website: [NG3D-Druck.de](https://ng3d-druck.de)
 
@@ -55,7 +55,7 @@ You can use the button below to install the pre-built firmware directly to your 
    `gas-connect-diy-xxxxxx` and open `http://192.168.4.1`.
 5. **Add it to Home Assistant:** the device is discovered automatically under
    *Settings → Devices & services*. Set **Pulse volume** if needed, then **Set meter reading**
-   to the current value of your meter.
+   to the current value of your meter. G4 RF1 meter: [which pulse volume?](kurzanleitung.html#rf1)
 
 **Set up within 15 minutes:** After plugging it in, the device can be set up for 15 minutes. Then the hotspot and
 the Bluetooth setup close. Unplug the device briefly and plug it back in to set it up.
@@ -76,7 +76,7 @@ key when adding it.
 # Über
 
 Gas Connect DIY ist ein Bausatz für einen Impulssensor für Gaszähler mit Reedkontakt und Waveshare ESP32-C3-Zero,
-passend z. B. für Elster/Honeywell BK-G2,5–G25. Den Reedkontakt an GPIO4 und GND anlöten, dann die Firmware unten installieren.
+passend z. B. für Elster/Honeywell BK-G2,5–G25. Mit eigenem Gehäuse gibt es ihn auch für Pipersberg/Actaris G4 RF1. Den Reedkontakt an GPIO4 und GND anlöten, dann die Firmware unten installieren.
 
 Webseite: [NG3D-Druck.de](https://ng3d-druck.de)
 
@@ -106,6 +106,7 @@ Mit dem Button unten kannst du die fertige Firmware direkt aus dem Browser per U
    `gas-connect-diy-xxxxxx` verbinden und `http://192.168.4.1` öffnen.
 5. **In Home Assistant hinzufügen:** Das Gerät wird unter *Einstellungen → Geräte & Dienste* automatisch gefunden.
    Bei Bedarf **Pulse volume** anpassen und dann bei **Set meter reading** den aktuellen Zählerstand eintragen.
+   Zähler G4 RF1: [Welcher Impulswert?](kurzanleitung.html#rf1)
 
 **Einrichtung innerhalb von 15 Minuten:** Nach dem Einstecken ist das Gerät 15 Minuten lang einrichtbar. Danach
 schließen sich Hotspot und Bluetooth-Einrichtung. Dann das Gerät kurz ab- und wieder anstecken.
@@ -307,7 +308,8 @@ as the Home Assistant version. You enter the broker on the web page of the devic
    - ioBroker, Node-RED, FHEM: subscribe to `gas-connect-diy-mqtt-xxxxxx/#`, e.g. the meter reading
      `gas-connect-diy-mqtt-xxxxxx/sensor/gas_meter_reading/state`.
 5. **Set the meter reading:** on the web page of the device or by sending the value to
-   `gas-connect-diy-mqtt-xxxxxx/number/set_meter_reading/command`. Set **Pulse volume** there too if needed.
+   `gas-connect-diy-mqtt-xxxxxx/number/set_meter_reading/command`. Set **Pulse volume** there too if needed
+   (G4 RF1 meter: [which pulse volume?](kurzanleitung.html#rf1)).
 
 **The settings in Setup are locked 15 minutes after plugging in.** **Save and restart** keeps them open until the 15 minutes are up; any other restart (web page, MQTT, update) does not
 unlock them. To change them later, unplug the device briefly and plug it back in. Meter reading,
@@ -355,7 +357,7 @@ wie die Home-Assistant-Version. Den Broker trägst du auf der Webseite des Gerä
      `gas-connect-diy-mqtt-xxxxxx/sensor/gas_meter_reading/state`.
 5. **Zählerstand setzen:** auf der Webseite des Geräts oder per MQTT an
    `gas-connect-diy-mqtt-xxxxxx/number/set_meter_reading/command` schicken. Dort bei Bedarf auch **Pulse volume**
-   einstellen.
+   einstellen (Zähler G4 RF1: [Welcher Impulswert?](kurzanleitung.html#rf1)).
 
 **Die Einstellungen unter Setup sind 15 Minuten nach dem Einstecken gesperrt.** **Save and restart** lässt sie offen, bis die 15 Minuten um
 sind; ein anderer Neustart (Webseite, MQTT, Update) entsperrt sie nicht. Um sie später zu ändern, das Gerät kurz ab- und wieder anstecken.
