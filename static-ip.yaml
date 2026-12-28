@@ -1,0 +1,182 @@
+# Static IP address, set at runtime instead of being built into the firmware.
+# Used by the ready-made firmware of both variants. Not part of gas-connect.yaml:
+# ESPHome Device Builder imports that file without static-ip.h; adopted devices
+# use "manual_ip" of the wifi component instead.
+substitutions:
+  # True while the settings must not be changed
+  static_ip_locked: "false"
+  # Shown by "IP address status" after a change
+  static_ip_apply_hint: Press Restart to apply
+
+esphome:
+  includes:
+    - static-ip.h
+  on_boot:
+    # Right after the Wi-Fi setup (250), long before the first connection
+    - priority: 249
+      then:
+        - lambda: |-
+            // Copies, so a new address only applies after the restart
+            id(use_static_ip_active) = id(use_static_ip_cfg);
+            memcpy(id(static_ip_active), id(static_ip_cfg), sizeof(id(static_ip_active)));
+            memcpy(id(subnet_active), id(subnet_cfg), sizeof(id(subnet_active)));
+            memcpy(id(gateway_active), id(gateway_cfg), sizeof(id(gateway_active)));
+            memcpy(id(dns_active), id(dns_cfg), sizeof(id(dns_active)));
+            static_ip::load(id(use_static_ip_active), id(static_ip_active), id(subnet_active), id(gateway_active),
+                            id(dns_active));
+            static_ip::start();
+
+interval:
+  # Back to DHCP if a static address does not fit the network
+  - interval: 1s
+    then:
+      - lambda: static_ip::check_gateway(wifi::global_wifi_component->is_connected(), ${server_connected});
+
+globals:
+  # Static IP address instead of DHCP, set via the "IP address mode" select
+  - id: use_static_ip_cfg
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: static_ip_cfg
+    type: char[16]
+    restore_value: true
+  - id: subnet_cfg
+    type: char[16]
+    restore_value: true
+  - id: gateway_cfg
+    type: char[16]
+    restore_value: true
+  - id: dns_cfg
+    type: char[16]
+    restore_value: true
+  # IP address settings in use until the next restart
+  - id: use_static_ip_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  - id: static_ip_active
+    type: char[16]
+    restore_value: false
+  - id: subnet_active
+    type: char[16]
+    restore_value: false
+  - id: gateway_active
+    type: char[16]
+    restore_value: false
+  - id: dns_active
+    type: char[16]
+    restore_value: false
+
+text_sensor:
+  # Address in use, or what is wrong with the static address
+  - platform: template
+    id: ip_status
+    name: IP address status
+    icon: mdi:ip-network
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      // The address fields only matter in static mode
+      const bool changed = id(use_static_ip_cfg) != id(use_static_ip_active) ||
+                           (id(use_static_ip_cfg) &&
+                            (strcmp(id(static_ip_cfg), id(static_ip_active)) != 0 ||
+                             strcmp(id(subnet_cfg), id(subnet_active)) != 0 ||
+                             strcmp(id(gateway_cfg), id(gateway_active)) != 0 ||
+                             strcmp(id(dns_cfg), id(dns_active)) != 0));
+      return static_ip::status(
+          static_ip::check(id(use_static_ip_cfg), id(static_ip_cfg), id(subnet_cfg), id(gateway_cfg), id(dns_cfg)),
+          changed, "${static_ip_apply_hint}");
+    filters:
+      # Only send changes
+      - lambda: |-
+          static std::string last;
+          if (x == last) return {};
+          last = x;
+          return x;
+
+select:
+  # DHCP = the router assigns the address; Static = the fields below. They
+  # keep their values when switching back to DHCP.
+  - platform: template
+    id: ip_mode_select
+    name: IP address mode
+    icon: mdi:ip-network
+    entity_category: config
+    options:
+      - "DHCP"
+      - "Static"
+    update_interval: 60s
+    lambda: |-
+      return std::string(id(use_static_ip_cfg) ? "Static" : "DHCP");
+    set_action:
+      - lambda: |-
+          if (${static_ip_locked}) {
+            ESP_LOGW("settings", "Settings are locked, unplug the device and plug it back in to change them");
+          } else {
+            id(use_static_ip_cfg) = x == "Static";
+          }
+      - component.update: ip_mode_select
+      - component.update: ip_status
+
+text:
+  # Address used in static mode
+  - platform: template
+    id: static_ip_text
+    name: Static IP address
+    icon: mdi:ip
+    entity_category: config
+    mode: text
+    max_length: 15
+    update_interval: 60s
+    lambda: return std::string(id(static_ip_cfg));
+    set_action:
+      - lambda: static_ip::store(id(static_ip_cfg), x, ${static_ip_locked}, "Static IP address");
+      - component.update: static_ip_text
+      - component.update: ip_status
+
+  # Empty = 255.255.255.0
+  - platform: template
+    id: subnet_text
+    name: Subnet mask
+    icon: mdi:ip-network-outline
+    entity_category: config
+    mode: text
+    max_length: 15
+    update_interval: 60s
+    lambda: |-
+      return std::string(id(subnet_cfg)[0] == '\0' ? "255.255.255.0" : id(subnet_cfg));
+    set_action:
+      - lambda: static_ip::store(id(subnet_cfg), x, ${static_ip_locked}, "Subnet mask");
+      - component.update: subnet_text
+      - component.update: ip_status
+
+  # Address of the router; required for a static address
+  - platform: template
+    id: gateway_text
+    name: Gateway
+    icon: mdi:router-wireless
+    entity_category: config
+    mode: text
+    max_length: 15
+    update_interval: 60s
+    lambda: return std::string(id(gateway_cfg));
+    set_action:
+      - lambda: static_ip::store(id(gateway_cfg), x, ${static_ip_locked}, "Gateway");
+      - component.update: gateway_text
+      - component.update: ip_status
+
+  # Empty = the gateway
+  - platform: template
+    id: dns_text
+    name: DNS server
+    icon: mdi:dns
+    entity_category: config
+    mode: text
+    max_length: 15
+    update_interval: 60s
+    lambda: return std::string(id(dns_cfg));
+    set_action:
+      - lambda: static_ip::store(id(dns_cfg), x, ${static_ip_locked}, "DNS server");
+      - component.update: dns_text
+      - component.update: ip_status

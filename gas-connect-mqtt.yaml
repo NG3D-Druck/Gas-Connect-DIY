@@ -1,9 +1,11 @@
 # MQTT variant of Gas Connect DIY, for openHAB, ioBroker, Node-RED, FHEM and
 # other systems without Home Assistant. Same sensors and settings as
 # gas-connect.yaml; broker, host name and web page password are set on the
-# device's web page instead of being built into the firmware.
+# device's web page instead of being built into the firmware, and so is an
+# optional static IP address.
 packages:
   core: !include gas-connect.yaml
+  static_ip: !include static-ip.yaml
 
 substitutions:
   name: gas-connect-diy-mqtt
@@ -12,6 +14,9 @@ substitutions:
   # The settings below are only accepted this long after plugging the device
   # in (EN 18031), like the provisioning window of the Wi-Fi setup; in ms
   settings_window_ms: "900000"
+  # The static IP address follows the same lock (see static-ip.yaml)
+  static_ip_locked: id(settings_locked)
+  static_ip_apply_hint: Press Save and restart
   # User name for the web page if none is set
   web_username: admin
 
@@ -290,6 +295,12 @@ text_sensor:
           last = x;
           return x;
 
+  # The IP address settings (static-ip.yaml) go below the password
+  - id: !extend ip_status
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8.5
+
 text:
   - platform: template
     id: mqtt_broker_text
@@ -486,6 +497,32 @@ text:
       - component.update: web_password_text
       - component.update: mqtt_status
 
+  - id: !extend static_ip_text
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8.1
+
+  - id: !extend subnet_text
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8.2
+
+  - id: !extend gateway_text
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8.3
+
+  - id: !extend dns_text
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8.4
+
+select:
+  - id: !extend ip_mode_select
+    web_server:
+      sorting_group_id: settings_group
+      sorting_weight: 8
+
 button:
   - id: !extend stats_reset_button
     web_server:
@@ -511,7 +548,20 @@ button:
                 format: "Set a web page password first"
       - if:
           condition:
-            lambda: return !id(settings_locked) && id(web_password_cfg)[0] != '\0';
+            lambda: |-
+              return !id(settings_locked) &&
+                     static_ip::check(id(use_static_ip_cfg), id(static_ip_cfg), id(subnet_cfg), id(gateway_cfg),
+                                      id(dns_cfg)) != nullptr;
+          then:
+            - logger.log:
+                level: WARN
+                format: "Correct the static IP address first, see IP address status"
+      - if:
+          condition:
+            lambda: |-
+              return !id(settings_locked) && id(web_password_cfg)[0] != '\0' &&
+                     static_ip::check(id(use_static_ip_cfg), id(static_ip_cfg), id(subnet_cfg), id(gateway_cfg),
+                                      id(dns_cfg)) == nullptr;
           then:
             - logger.log: "Saving the settings and restarting"
             # Give the globals a loop to store their values, then write them to flash
