@@ -65,11 +65,6 @@ den Notdienst deines Gasversorgers anrufen.
 
 - **15 minutes:** Wi-Fi setup is only open for 15 minutes after plugging in. After that, unplug briefly and plug back in.
 - **Updates:** Home Assistant shows new firmware under *Settings → Updates*.
-- **Static IP address (optional):** on the device page, set **IP address mode** to *Static*, enter **Static IP address**
-  and **Gateway** (the address of your router), then press **Restart**. Use an address that no other device has and that
-  your router does not hand out itself. **IP address status** shows the address or what is wrong. If the gateway does not
-  answer for two minutes, the device uses DHCP again until the next restart. If Home Assistant does not find the device at
-  its new address, enter the address under *Settings → Devices & services → ESPHome* → device → **Reconfigure**.
 - **Key prompt:** if Home Assistant asks for an encryption key, delete the old ESPHome entry and restart Home Assistant.
 
 </div>
@@ -88,12 +83,6 @@ den Notdienst deines Gasversorgers anrufen.
 
 - **15 Minuten:** Die WLAN-Einrichtung ist nur 15 Minuten nach dem Einstecken offen. Danach kurz ab- und wieder anstecken.
 - **Updates:** Home Assistant zeigt neue Firmware unter *Einstellungen → Updates*.
-- **Feste IP-Adresse (optional):** Auf der Seite des Geräts **IP address mode** auf *Static* stellen, **Static IP address**
-  und **Gateway** (die Adresse deines Routers) eintragen, dann **Restart** drücken. Nimm eine Adresse, die kein anderes
-  Gerät hat und die dein Router nicht selbst vergibt. **IP address status** zeigt die Adresse oder was nicht stimmt.
-  Antwortet das Gateway zwei Minuten lang nicht, nutzt das Gerät bis zum nächsten Neustart wieder DHCP. Findet Home
-  Assistant das Gerät unter der neuen Adresse nicht, sie unter *Einstellungen → Geräte & Dienste → ESPHome* → Gerät →
-  **Neu konfigurieren** eintragen.
 - **Frage nach Schlüssel:** Fragt Home Assistant nach einem Verschlüsselungsschlüssel, den alten ESPHome-Eintrag
   löschen und Home Assistant neu starten.
 

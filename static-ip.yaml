@@ -1,7 +1,6 @@
 # Static IP address, set at runtime instead of being built into the firmware.
-# Used by the ready-made firmware of both variants. Not part of gas-connect.yaml:
-# ESPHome Device Builder imports that file without static-ip.h; adopted devices
-# use "manual_ip" of the wifi component instead.
+# Used by the MQTT version only; the Home Assistant version stays with the
+# "manual_ip" option of the wifi component.
 substitutions:
   # True while the settings must not be changed
   static_ip_locked: "false"

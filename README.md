@@ -34,9 +34,6 @@ Beim Zähler Pipersberg/Actaris G4 RF1 zählt die eingekreiste Zahl auf dem Type
 - **LED mode** - was die LED anzeigt: **Status + pulse** (Standard), **Status only** oder **Off**
 - **Reset statistics** - setzt heute, Monat und Jahr auf 0 und gestern auf unbekannt, z. B. nach dem Test mit einem Magneten; der Zählerstand bleibt. Sicherheitsabfrage: Der erste Druck fragt nach (**Reset statistics status**: „Are you sure? …“), erst ein zweiter Druck innerhalb von 10 s setzt zurück
 - **Restart**, **WiFi signal**, **Uptime**
-- **IP address mode**, **Static IP address**, **Subnet mask**, **Gateway**, **DNS server**, **IP address status** - feste
-  IP-Adresse statt DHCP; gilt nach **Restart** (nur in der Werks-Firmware, nach der Übernahme im ESPHome Device Builder
-  stattdessen `manual_ip` unter `wifi:` eintragen)
 - **Firmware**-Update (nur in der Werks-Firmware, entfällt nach der Übernahme im ESPHome Device Builder)
 
 ### LED
@@ -114,7 +111,7 @@ Statistik (heute, gestern, Monat, Jahr) auf seiner Webseite, ohne Verlauf und oh
 - `gas-connect.yaml` - die Konfiguration, die man bei der Übernahme im ESPHome Device Builder erhält
 - `gas-connect.factory.yaml` - die Werks-Firmware (ergänzt Improv, Projektinfos und OTA-Updates)
 - `gas-connect-mqtt.yaml`, `gas-connect-mqtt.factory.yaml` - dasselbe für die MQTT-Version
-- `static-ip.yaml`, `static-ip.h` - feste IP-Adresse, in der fertigen Firmware beider Versionen enthalten
+- `static-ip.yaml`, `static-ip.h` - feste IP-Adresse der MQTT-Version
 
 ## English
 
@@ -148,9 +145,6 @@ On the Pipersberg/Actaris G4 RF1 meter, the circled number on the type plate cou
 - **LED mode** - what the LED shows: **Status + pulse** (default), **Status only** or **Off**
 - **Reset statistics** - sets today, this month and this year to 0 and yesterday to unknown, e.g. after testing with a magnet; the meter reading stays. Confirmation: the first press asks (**Reset statistics status**: "Are you sure? …"), only a second press within 10 s resets
 - **Restart**, **WiFi signal**, **Uptime**
-- **IP address mode**, **Static IP address**, **Subnet mask**, **Gateway**, **DNS server**, **IP address status** - static
-  IP address instead of DHCP; applies after **Restart** (factory firmware only, after taking control in the ESPHome Device
-  Builder set `manual_ip` under `wifi:` instead)
 - **Firmware** update (factory firmware only, gone after taking control in the ESPHome Device Builder)
 
 ### LED
@@ -228,4 +222,4 @@ statistics (today, yesterday, month, year) on its web page, without history and 
 - `gas-connect.yaml` - the configuration you get when taking control in the ESPHome Device Builder
 - `gas-connect.factory.yaml` - the factory firmware (adds Improv, project info and OTA updates)
 - `gas-connect-mqtt.yaml`, `gas-connect-mqtt.factory.yaml` - the same for the MQTT version
-- `static-ip.yaml`, `static-ip.h` - static IP address, part of the ready-made firmware of both versions
+- `static-ip.yaml`, `static-ip.h` - static IP address of the MQTT version
