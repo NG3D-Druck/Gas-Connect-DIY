@@ -84,6 +84,12 @@ Für openHAB, ioBroker, Node-RED, FHEM und andere Systeme mit MQTT-Broker, insta
 | Hostname               | Text   | Name im Router, des Hotspots und der `.local`-Adresse; leer = Standardname |
 | Web page username      | Text   | Benutzername für die Webseite; leer = `admin`              |
 | Web page password      | Text   | schützt die Webseite (Digest), mind. 8 Zeichen; Pflicht, ohne Passwort keine MQTT-Verbindung |
+| IP address mode        | Auswahl | **DHCP** (Standard) = der Router vergibt die Adresse, **Static** = feste IP-Adresse |
+| Static IP address      | Text   | feste IP-Adresse, Pflicht bei **Static**                   |
+| Subnet mask            | Text   | Subnetzmaske zur festen IP-Adresse; leer = `255.255.255.0` |
+| Gateway                | Text   | Adresse des Routers; Pflicht bei **Static**                |
+| DNS server             | Text   | leer = Adresse aus **Gateway**                             |
+| IP address status      | Text-Sensor | Adresse des Geräts bzw. was an der festen IP-Adresse nicht stimmt |
 | Save and restart       | Button | speichert die Einstellungen und startet neu                |
 | MQTT status            | Text-Sensor | Verbindung zum Broker bzw. Grund, warum sie fehlschlägt |
 
@@ -94,6 +100,9 @@ meldet sich per MQTT-Discovery (Präfix `homeassistant`), die Topics beginnen mi
 Firmware per WLAN (ESPHome-OTA, Port 3232) nimmt das Gerät nur mit dem Webseiten-Passwort an. Gelb blinkt die LED hier, solange keine Verbindung zum Broker besteht. Die Uhrzeit kommt per SNTP, die Zeitzone ist
 `Europe/Berlin`.
 
+Antwortet das Gateway nach dem Start zwei Minuten lang nicht, wechselt das Gerät bis zum nächsten Neustart zu DHCP, damit
+es mit einer falschen festen IP-Adresse erreichbar bleibt.
+
 Ohne Broker (Feld leer) läuft das Gerät eigenständig: Es zählt weiter und zeigt Zählerstand, Durchfluss und die
 Statistik (heute, gestern, Monat, Jahr) auf seiner Webseite, ohne Verlauf und ohne Kosten.
 
@@ -102,6 +111,7 @@ Statistik (heute, gestern, Monat, Jahr) auf seiner Webseite, ohne Verlauf und oh
 - `gas-connect.yaml` - die Konfiguration, die man bei der Übernahme im ESPHome Device Builder erhält
 - `gas-connect.factory.yaml` - die Werks-Firmware (ergänzt Improv, Projektinfos und OTA-Updates)
 - `gas-connect-mqtt.yaml`, `gas-connect-mqtt.factory.yaml` - dasselbe für die MQTT-Version
+- `static-ip.yaml`, `static-ip.h` - feste IP-Adresse der MQTT-Version
 
 ## English
 
@@ -185,6 +195,12 @@ For openHAB, ioBroker, Node-RED, FHEM and other systems with an MQTT broker, ins
 | Hostname               | text   | name in the router, of the hotspot and the `.local` address; empty = default name |
 | Web page username      | text   | user name for the web page; empty = `admin`                |
 | Web page password      | text   | protects the web page (digest), at least 8 characters; required, no MQTT connection without it |
+| IP address mode        | select | **DHCP** (default) = the router assigns the address, **Static** = static IP address |
+| Static IP address      | text   | static IP address, required with **Static**                |
+| Subnet mask            | text   | subnet mask for the static IP address; empty = `255.255.255.0` |
+| Gateway                | text   | address of the router; required with **Static**            |
+| DNS server             | text   | empty = the address in **Gateway**                         |
+| IP address status      | text sensor | address of the device, or what is wrong with the static IP address |
 | Save and restart       | button | saves the settings and restarts                            |
 | MQTT status            | text sensor | connection to the broker, or why it fails             |
 
@@ -195,6 +211,9 @@ itself via MQTT discovery (prefix `homeassistant`), its topics start with `gas-c
 (ESPHome OTA, port 3232) is only accepted with the web page password. Here the LED
 blinks yellow while there is no connection to the broker. The time comes from SNTP, the timezone is `Europe/Berlin`.
 
+If the gateway does not answer for two minutes after a start, the device uses DHCP until the next restart, so it stays
+reachable with a wrong static IP address.
+
 Without a broker (field left empty) the device runs on its own: it keeps counting and shows the meter reading, flow and
 statistics (today, yesterday, month, year) on its web page, without history and without costs.
 
@@ -203,3 +222,4 @@ statistics (today, yesterday, month, year) on its web page, without history and 
 - `gas-connect.yaml` - the configuration you get when taking control in the ESPHome Device Builder
 - `gas-connect.factory.yaml` - the factory firmware (adds Improv, project info and OTA updates)
 - `gas-connect-mqtt.yaml`, `gas-connect-mqtt.factory.yaml` - the same for the MQTT version
+- `static-ip.yaml`, `static-ip.h` - static IP address of the MQTT version

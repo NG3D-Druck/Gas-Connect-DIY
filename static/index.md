@@ -302,7 +302,8 @@ as the Home Assistant version. You enter the broker on the web page of the devic
    **MQTT username** and **MQTT password** in the **Setup** section, plus a **Web page password** (at least
    8 characters, required) and optionally a **Web page username** (default `admin`) and a **Hostname** (name in the
    router and `http://<hostname>.local`, a-z, 0-9 and -). Then click **Save and restart**. The device restarts and
-   connects; **MQTT status** shows whether it worked or what went wrong (e.g. wrong password).
+   connects; **MQTT status** shows whether it worked or what went wrong (e.g. wrong password). A static IP address can be
+   set there too ([how?](kurzanleitung.html#mqtt)).
 4. **Add it to your system:** the device announces its values via MQTT discovery (prefix `homeassistant`).
    - openHAB: install the MQTT binding and add your broker as a Thing. The device then shows up in the inbox.
    - ioBroker, Node-RED, FHEM: subscribe to `gas-connect-diy-mqtt-xxxxxx/#`, e.g. the meter reading
@@ -350,7 +351,7 @@ wie die Home-Assistant-Version. Den Broker trägst du auf der Webseite des Gerä
    (mindestens 8 Zeichen, Pflicht) und wahlweise einen **Web page username** (Standard `admin`) und einen **Hostname**
    (Name im Router und `http://<hostname>.local`, a-z, 0-9 und -). Dann auf **Save and restart** klicken. Das Gerät
    startet neu und verbindet sich; **MQTT status** zeigt, ob es geklappt hat oder was nicht stimmt (z. B. falsches
-   Passwort).
+   Passwort). Dort lässt sich auch eine feste IP-Adresse eintragen ([so geht's](kurzanleitung.html#mqtt)).
 4. **In dein System einbinden:** Das Gerät meldet seine Werte per MQTT-Discovery (Präfix `homeassistant`).
    - openHAB: das MQTT-Binding installieren und deinen Broker als Thing anlegen. Das Gerät erscheint dann im Eingang.
    - ioBroker, Node-RED, FHEM: `gas-connect-diy-mqtt-xxxxxx/#` abonnieren, z. B. den Zählerstand unter
