@@ -20,10 +20,9 @@ esphome:
     - priority: -100
       then:
         - lambda: |-
-            id(gas_pulse_meter).set_total_pulses(id(gas_total_pulses));
-            id(gas_pulse_meter).set_filter_us(id(reed_debounce).state * 1000);
             id(gas_total_restored) = true;
             id(stats_reset_status).publish_state("Ready");
+        - component.update: gas_meter_reading
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -105,6 +104,16 @@ globals:
     type: float
     restore_value: true
     initial_value: "NAN"
+  # Uptime in ms of the last counted pulse, for the gas flow
+  - id: gas_last_pulse_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  # True while the time since the last pulse is known and below 10 min
+  - id: gas_flowing
+    type: bool
+    restore_value: false
+    initial_value: "false"
   # Uptime in ms until which a second press of "Reset statistics" confirms
   # the reset; 0 = not armed
   - id: stats_reset_armed_until
@@ -138,8 +147,37 @@ interval:
   - interval: 500ms
     then:
       - script.execute: led_refresh
+  - interval: 1s
+    then:
+      - lambda: |-
+          // No pulse for 10 min (also after a restart): no flow
+          static bool idle_reported = false;
+          if (millis() - id(gas_last_pulse_ms) <= 600000) {
+            idle_reported = false;
+          } else if (!idle_reported) {
+            idle_reported = true;
+            id(gas_flowing) = false;
+            id(gas_flow).publish_state(0.0f);
+          }
 
 script:
+  # Counts one pulse. Called by the debounced reed contact and not by a pin
+  # interrupt: interference on the cable, far too short to be a contact, would
+  # trigger the interrupt too and could keep a pulse filter from ever settling
+  - id: gas_count_pulse
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          id(gas_total_pulses)++;
+          const uint32_t elapsed = now - id(gas_last_pulse_ms);
+          if (id(gas_flowing) && elapsed > 0) {
+            // m³ per ms -> m³/h
+            id(gas_flow).publish_state(id(gas_pulse_volume) * 3600000.0 / elapsed);
+          }
+          id(gas_last_pulse_ms) = now;
+          id(gas_flowing) = true;
+      - component.update: gas_meter_reading
+
   # Starts a new day/month/year once the local date has changed
   - id: gas_period_rollover
     then:
@@ -212,44 +250,29 @@ script:
           }
 
 sensor:
-  # Reed contact on GPIO4 against GND
-  - platform: pulse_meter
-    id: gas_pulse_meter
+  # Flow from the time between two pulses, set by the gas_count_pulse script;
+  # back to 0 after 10 min without a pulse
+  - platform: template
+    id: gas_flow
     name: Gas flow
-    pin:
-      number: GPIO4
-      mode:
-        input: true
-        pullup: true
-      inverted: true
-      allow_other_uses: true
-    # Ignore contact bounces shorter than this; set at runtime by "Debounce time"
-    internal_filter: 100ms
-    internal_filter_mode: PULSE
-    timeout: 10min
     unit_of_measurement: "m³/h"
     device_class: volume_flow_rate
     state_class: measurement
     accuracy_decimals: 3
     icon: mdi:meter-gas
-    filters:
-      # pulses/min -> m³/h
-      - lambda: return x * id(gas_pulse_volume) * 60.0f;
-    total:
-      id: gas_meter_reading
-      name: Gas meter reading
-      unit_of_measurement: "m³"
-      device_class: gas
-      state_class: total_increasing
-      accuracy_decimals: 2
-      icon: mdi:meter-gas
-      filters:
-        - lambda: return x * id(gas_pulse_volume);
-      on_raw_value:
-        - lambda: |-
-            if (id(gas_total_restored)) {
-              id(gas_total_pulses) = (uint32_t) x;
-            }
+    update_interval: never
+
+  # Published on every pulse and whenever the reading is set
+  - platform: template
+    id: gas_meter_reading
+    name: Gas meter reading
+    unit_of_measurement: "m³"
+    device_class: gas
+    state_class: total_increasing
+    accuracy_decimals: 2
+    icon: mdi:meter-gas
+    update_interval: never
+    lambda: return id(gas_total_pulses) * id(gas_pulse_volume);
 
   - platform: template
     id: gas_today
@@ -324,7 +347,8 @@ text_sensor:
       separator: " "
 
 binary_sensor:
-  # Live state of the reed contact, handy for aligning the sensor on the meter
+  # Reed contact on GPIO4 against GND. Every debounced closing counts one
+  # pulse; the live state is also handy for aligning the sensor on the meter
   - platform: gpio
     id: reed_contact
     name: Reed contact
@@ -334,13 +358,14 @@ binary_sensor:
         input: true
         pullup: true
       inverted: true
-      allow_other_uses: true
-    # The pulse_meter already owns the pin interrupt
+    # Read in the main loop: a contact closes for much longer than one pass,
+    # and spikes of a few microseconds go unnoticed
     use_interrupt: false
     entity_category: diagnostic
     filters:
       - delayed_on_off: !lambda return id(reed_debounce).state;
     on_press:
+      - script.execute: gas_count_pulse
       - lambda: id(led_flash) = true;
       - script.execute: led_refresh
       - delay: 200ms
@@ -363,8 +388,6 @@ number:
     initial_value: 100
     optimistic: true
     restore_value: true
-    on_value:
-      - lambda: id(gas_pulse_meter).set_filter_us(x * 1000);
 
   # Set the current reading shown on the gas meter
   - platform: template
@@ -388,7 +411,8 @@ number:
           id(gas_day_base) += delta;
           id(gas_month_base) += delta;
           id(gas_year_base) += delta;
-          id(gas_pulse_meter).set_total_pulses(target);
+          id(gas_total_pulses) = target;
+      - component.update: gas_meter_reading
 
 select:
   # Volume per pulse of the gas meter (last drum digit, one revolution);
@@ -420,7 +444,8 @@ select:
           id(gas_month_base) = convert(id(gas_month_base));
           id(gas_year_base) = convert(id(gas_year_base));
           id(gas_pulse_volume) = volume;
-          id(gas_pulse_meter).set_total_pulses(convert(id(gas_total_pulses)));
+          id(gas_total_pulses) = convert(id(gas_total_pulses));
+      - component.update: gas_meter_reading
       - component.update: gas_pulse_volume_select
 
   # What the LED shows, see the led_refresh script
